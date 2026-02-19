@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PACU护士诊断工具 | PACU Nurse Diagnose Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 80px;
+        }
+        
+        header {
+            background: #222;
+            padding: 16px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            font-size: 20px;
+            color: #4a9eff;
+            margin-bottom: 4px;
+        }
+        
+        .subtitle {
+            font-size: 13px;
+            color: #888;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #222;
+            position: sticky;
+            top: 70px;
+            z-index: 99;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px 8px;
+            text-align: center;
+            background: #2a2a2a;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+        
+        .tab.active {
+            background: #4a9eff;
+            color: #fff;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 16px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .primary-step {
+            background: #2a2a2a;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #555;
+        }
+        
+        .primary-step.pass {
+            border-left-color: #4caf50;
+        }
+        
+        .primary-step.fail {
+            border-left-color: #f44336;
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .step-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .step-subtitle {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+        
+        .step-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .btn-pass {
+            background: #4caf50;
+            color: #fff;
+            flex: 1;
+        }
+        
+        .btn-pass.selected {
+            background: #2e7d32;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-fail {
+            background: #f44336;
+            color: #fff;
+            flex: 1;
+        }
+        
+        .btn-fail.selected {
+            background: #c62828;
+            box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.3);
+        }
+        
+        .intervention-box {
+            background: #3a2020;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            border-left: 3px solid #f44336;
+        }
+        
+        .intervention-title {
+            font-weight: 600;
+            color: #f44336;
+            margin-bottom: 8px;
+        }
+        
+        .intervention-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .intervention-list li {
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+            font-size: 13px;
+        }
+        
+        .intervention-list li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #f44336;
+        }
+        
+        .alert-box {
+            background: #4a3520;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .alert-box.success {
+            background: #203a20;
+            border-left-color: #4caf50;
+        }
+        
+        .system-section {
+            background: #2a2a2a;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .system-header {
+            padding: 14px 16px;
+            background: #333;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+        
+        .system-header:active {
+            background: #3a3a3a;
+        }
+        
+        .system-title {
+            font-weight: 600;
+            color: #4a9eff;
+            font-size: 15px;
+        }
+        
+        .system-badge {
+            background: #555;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #fff;
+        }
+        
+        .system-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .system-content.expanded {
+            max-height: 2000px;
+        }
+        
+        .system-body {
+            padding: 16px;
+        }
+        
+        .assessment-item {
+            margin-bottom: 16px;
+        }
+        
+        .item-label {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .toggle-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        
+        .toggle-btn {
+            padding: 8px 12px;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 6px;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .toggle-btn.selected {
+            background: #4a9eff;
+            border-color: #4a9eff;
+            color: #fff;
+        }
+        
+        .slider-container {
+            margin-top: 8px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #444;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a9eff;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a9eff;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .slider-value {
+            display: inline-block;
+            min-width: 40px;
+            text-align: center;
+            background: #333;
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-left: 8px;
+            font-weight: 600;
+            color: #4a9eff;
+        }
+        
+        .number-input {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        input[type="number"] {
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 80px;
+        }
+        
+        .abg-section {
+            background: #2a2a2a;
+            border-radius: 8px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+        
+        .abg-toggle {
+            padding: 14px 16px;
+            background: #333;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .abg-interpretation {
+            background: #3a2a4a;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #9c27b0;
+        }
+        
+        .results-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #222;
+            border-top: 3px solid #4a9eff;
+            padding: 16px;
+            padding-bottom: 80px;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+            max-height: 70vh;
+            overflow-y: auto;
+            z-index: 101;
+        }
+        
+        .results-panel.visible {
+            transform: translateY(0);
+        }
+        
+        .differential-item {
+            background: #2a2a2a;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            border-left: 4px solid #4a9eff;
+        }
+        
+        .differential-item:active {
+            background: #333;
+        }
+        
+        .differential-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        
+        .differential-name {
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .match-score {
+            background: #4a9eff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .case-card {
+            background: #2a2a2a;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #4a9eff;
+        }
+        
+        .case-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a9eff;
+            margin-bottom: 8px;
+        }
+        
+        .case-section {
+            margin-top: 12px;
+            font-size: 13px;
+        }
+        
+        .case-section-title {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        
+        .action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #222;
+            padding: 12px 16px;
+            display: flex;
+            gap: 8px;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.3);
+            z-index: 98;
+        }
+        
+        .btn-primary {
+            background: #4a9eff;
+            color: #fff;
+            flex: 1;
+        }
+        
+        .btn-secondary {
+            background: #555;
+            color: #fff;
+            flex: 1;
+        }
+        
+        .btn:active {
+            opacity: 0.8;
+            transform: scale(0.98);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 200;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a9eff;
+            margin-bottom: 16px;
+        }
+        
+        .modal-close {
+            background: #555;
+            margin-top: 16px;
+            width: 100%;
+        }
+        
+        .search-box {
+            margin-bottom: 16px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+        }
+        
+        .saved-case-item {
+            background: #333;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: #fff;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .emergency-response {
+            background: #3a2020;
+            padding: 16px;
+            margin-top: 16px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            border: 2px solid #f44336;
+        }
+        
+        .chain-of-survival {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .survival-step {
+            flex: 1;
+            text-align: center;
+            padding: 12px 8px;
+            background: #2a2a2a;
+            border-radius: 6px;
+            margin: 0 4px;
+            min-width: 80px;
+            position: relative;
+        }
+        
+        .survival-step:after {
+            content: "→";
+            position: absolute;
+            right: -16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #f44336;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .survival-step:last-child:after {
+            display: none;
+        }
+        
+        .survival-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .survival-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #f44336;
+        }
+        
+        .team-roles-header {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ff9800;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        
+        .team-roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .role-card {
+            background: #2a2a2a;
+            padding: 12px;
+            border-radius: 6px;
+            border: 2px solid #555;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .role-card.filled {
+            border-color: #4caf50;
+            background: #2a3a2a;
+        }
+        
+        .role-card:active {
+            transform: scale(0.98);
+        }
+        
+        .role-name {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+        
+        .role-responsibility {
+            font-size: 11px;
+            color: #aaa;
+            line-height: 1.4;
+        }
+        
+        .role-checkmark {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4caf50;
+            color: #fff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .role-card.filled .role-checkmark {
+            display: flex;
+        }
+        
+        .roles-summary {
+            background: #333;
+            padding: 8px 12px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 13px;
+            color: #ff9800;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PACU护士诊断工具</h1>
+            <div class="subtitle">PACU Nurse Diagnose Tool</div>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('primary')">初级评估<br>Primary</button>
+            <button class="tab" onclick="switchTab('secondary')">次级评估<br>Secondary</button>
+            <button class="tab" onclick="switchTab('library')">病例库<br>Cases</button>
+            <button class="tab" onclick="switchTab('saved')">已保存<br>Saved</button>
+        </div>
+        
+        <div id="primary-tab" class="tab-content active">
+            <div class="alert-box" id="primary-alert">
+                <strong>DRSABCD初级评估 | Primary Survey</strong><br>
+                逐步评估每个项目。任何失败将触发紧急干预。
+            </div>
+            <button class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="passAllPrimary()">一键通过 Pass All Primary</button>
+            <div id="primary-steps"></div>
+            
+            <div class="emergency-response" id="emergency-response" style="display:none;">
+                <div class="chain-of-survival">
+                    <div class="survival-step">
+                        <div class="survival-icon">👁️</div>
+                        <div class="survival-label">早期识别<br>Recognition</div>
+                    </div>
+                    <div class="survival-step">
+                        <div class="survival-icon">🫁</div>
+                        <div class="survival-label">早期CPR<br>CPR</div>
+                    </div>
+                    <div class="survival-step">
+                        <div class="survival-icon">⚡</div>
+                        <div class="survival-label">早期除颤<br>Defib</div>
+                    </div>
+                    <div class="survival-step">
+                        <div class="survival-icon">🏥</div>
+                        <div class="survival-label">复苏后护理<br>Post-resus</div>
+                    </div>
+                </div>
+                
+                <div class="team-roles-header">🚨 复苏团队角色 Resuscitation Team Roles</div>
+                
+                <div class="team-roles-grid" id="team-roles-grid"></div>
+                
+                <div class="roles-summary" id="roles-summary">
+                    0/8 角色已分配 · 0/8 roles filled
+                </div>
+            </div>
+        </div>
+        
+        <div id="secondary-tab" class="tab-content">
+            <div class="alert-box" id="secondary-alert">
+                <strong>⚠️ 初级评估未完成 | Primary Survey Not Complete</strong><br>
+                <span style="font-size:12px;">建议先完成初级评估。You can still proceed below.</span>
+            </div>
+            <div id="secondary-content">
+                <div id="systems-container"></div>
+                <div class="abg-section">
+                    <div class="abg-toggle" onclick="toggleABG()">
+                        <span style="font-weight:600; color:#9c27b0;">动脉血气 ABG (选填)</span>
+                        <span id="abg-indicator">+</span>
+                    </div>
+                    <div id="abg-content" style="display:none; padding:16px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="library-tab" class="tab-content">
+            <div class="search-box">
+                <input type="text" placeholder="搜索病例... Search cases..." id="case-search" oninput="filterCases()">
+            </div>
+            <div id="cases-container"></div>
+        </div>
+        
+        <div id="saved-tab" class="tab-content">
+            <div id="saved-container"></div>
+        </div>
+    </div>
+    
+    <div class="action-bar" id="action-bar">
+        <button class="btn btn-secondary" onclick="resetAssessment()">重置 Reset</button>
+        <button class="btn btn-primary" onclick="calculateDifferentials()">分析 Analyze</button>
+        <button class="btn btn-secondary" onclick="saveCase()">保存 Save</button>
+    </div>
+    
+    <div class="results-panel" id="results-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="color:#4a9eff;">鉴别诊断 | Differential Diagnoses</h3>
+            <button onclick="closeResults()" style="background:#555; border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:18px; cursor:pointer;">✕</button>
+        </div>
+        <div id="differentials-list"></div>
+        <button class="btn btn-secondary" style="width:100%; margin-top:12px;" onclick="closeResults()">关闭 Close</button>
+    </div>
+    
+    <div class="modal" id="case-modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modal-case-name"></div>
+            <div id="modal-case-content"></div>
+            <button class="btn modal-close" onclick="closeModal()">关闭 Close</button>
+        </div>
+    </div>
+    
+    <script>
+        const PRIMARY_STEPS = [
+            {id: 'danger', name: '危险 Danger', desc: '环境是否安全?', interventions: ['确保现场安全 Secure scene', '移除危险源 Remove hazards', '保护患者和医护人员 Protect patient & staff']},
+            {id: 'response', name: '反应 Response', desc: '患者有反应吗?', interventions: ['大声呼叫患者 Call patient loudly', '轻拍肩部 Tap shoulders', '评估意识水平 Assess consciousness']},
+            {id: 'help', name: '呼救 Send for help', desc: '已呼叫支援?', interventions: ['启动紧急呼叫 Activate emergency call', '呼叫麻醉师/医生 Call anaesthetist/doctor', '准备急救设备 Prepare resuscitation equipment']},
+            {id: 'airway', name: '气道 Airway', desc: '气道通畅?', interventions: ['托颌抬头 Jaw thrust/chin lift', '清除分泌物 Suction secretions', '置入口咽/鼻咽通气道 Insert OPA/NPA', '呼叫麻醉师 Call anaesthetist']},
+            {id: 'breathing', name: '呼吸 Breathing', desc: '呼吸正常?', interventions: ['给氧 Administer O2', '准备辅助通气 Prepare assisted ventilation', '监测SpO2 Monitor SpO2', '评估呼吸音 Assess breath sounds']},
+            {id: 'circulation', name: '循环 Circulation', desc: '循环稳定?', interventions: ['快速补液 Rapid fluid bolus', '监测血压和心率 Monitor BP & HR', '准备血管活性药物 Prepare vasopressors', '检查出血 Check for bleeding']},
+            {id: 'defib', name: '除颤 Defibrillation', desc: '需要除颤?', interventions: ['连接除颤仪 Attach defibrillator', '准备CPR Prepare CPR', '遵循ACLS方案 Follow ACLS protocol']}
+        ];
+        
+        const SYSTEMS = {
+            cns: {
+                name: 'CNS 神经系统',
+                items: [
+                    {id: 'gcs', label: 'GCS', type: 'slider', min: 3, max: 15, default: 15},
+                    {id: 'pupils', label: '瞳孔 Pupils', type: 'toggle', options: ['PEARL', 'unequal不等', 'fixed固定', 'dilated散大']},
+                    {id: 'pain', label: '疼痛 Pain', type: 'slider', min: 0, max: 10, default: 0},
+                    {id: 'orientation', label: '定向 Orientation', type: 'toggle', options: ['oriented清醒', 'confused混乱', 'agitated躁动', 'unresponsive无反应']},
+                    {id: 'motor', label: '运动 Motor', type: 'toggle', options: ['moves all limbs四肢活动', 'weakness无力', 'nil movement无运动']}
+                ]
+            },
+            cvs: {
+                name: 'CVS 心血管系统',
+                items: [
+                    {id: 'hr', label: 'HR 心率', type: 'slider', min: 30, max: 200, default: 80},
+                    {id: 'sbp', label: 'SBP 收缩压', type: 'number', default: 120},
+                    {id: 'dbp', label: 'DBP 舒张压', type: 'number', default: 80},
+                    {id: 'rhythm', label: '心律 Rhythm', type: 'toggle', options: ['sinus窦性', 'irregular不规则', 'AF房颤', 'SVT室上速']},
+                    {id: 'caprefill', label: '毛细血管再充盈 Cap Refill', type: 'toggle', options: ['<2s正常', '2-4s延迟', '>4s显著延迟']},
+                    {id: 'skin', label: '皮肤 Skin', type: 'toggle', options: ['warm+dry温暖干燥', 'warm+wet温暖湿润', 'cool+dry凉干', 'cool+clammy凉湿']},
+                    {id: 'color', label: '肤色 Color', type: 'toggle', options: ['normal正常', 'pale苍白', 'flushed潮红', 'mottled斑驳', 'cyanotic发绀']},
+                    {id: 'pulses', label: '外周脉搏 Peripheral Pulses', type: 'toggle', options: ['present存在', 'weak微弱', 'absent消失']}
+                ]
+            },
+            resp: {
+                name: 'RESP 呼吸系统',
+                items: [
+                    {id: 'rr', label: 'RR 呼吸率', type: 'slider', min: 5, max: 40, default: 16},
+                    {id: 'spo2', label: 'SpO2', type: 'slider', min: 70, max: 100, default: 98},
+                    {id: 'wob', label: '呼吸功 WoB', type: 'toggle', options: ['normal正常', 'accessory muscles辅助肌', 'paradoxical矛盾']},
+                    {id: 'breath_sounds', label: '呼吸音 Breath Sounds', type: 'toggle', options: ['clear清晰', 'wheeze喘鸣', 'stridor喉鸣', 'crackles湿啰音', 'absent消失']},
+                    {id: 'cough', label: '咳嗽 Cough', type: 'toggle', options: ['none无', 'dry干咳', 'productive有痰', 'blood-tinged血痰']},
+                    {id: 'airway_status', label: '气道 Airway', type: 'toggle', options: ['patent通畅', 'partial obstruction部分梗阻', 'complete obstruction完全梗阻']}
+                ]
+            },
+            renal: {
+                name: 'Renal 肾脏系统',
+                items: [
+                    {id: 'uo', label: '尿量 U/O', type: 'toggle', options: ['adequate充足', 'oliguria少尿', 'anuria无尿']},
+                    {id: 'bgl', label: 'BGL 血糖 (mmol/L)', type: 'number', default: 5.5}
+                ]
+            },
+            git: {
+                name: 'GIT 胃肠系统',
+                items: [
+                    {id: 'nausea', label: '恶心 Nausea', type: 'toggle', options: ['none无', 'mild轻度', 'severe严重']},
+                    {id: 'vomiting', label: '呕吐 Vomiting', type: 'toggle', options: ['none无', 'once一次', 'persistent持续']},
+                    {id: 'bowel_sounds', label: '肠鸣音 Bowel Sounds', type: 'toggle', options: ['present存在', 'absent消失', 'hyperactive亢进']},
+                    {id: 'abdominal', label: '腹部 Abdominal', type: 'toggle', options: ['soft柔软', 'distended膨胀', 'rigid僵硬']}
+                ]
+            },
+            integumentary: {
+                name: 'Integumentary 皮肤系统',
+                items: [
+                    {id: 'wound', label: '伤口 Wound', type: 'toggle', options: ['intact完整', 'oozing渗出', 'bleeding出血', 'dehiscence裂开']},
+                    {id: 'drainage', label: '引流 Drainage', type: 'toggle', options: ['none无', 'serous浆液', 'sanguineous血性', 'purulent脓性']},
+                    {id: 'drain_output', label: '引流量 Drain Output', type: 'toggle', options: ['normal正常', 'excessive过多']},
+                    {id: 'dressing', label: '敷料 Dressing', type: 'toggle', options: ['intact完整', 'soiled污染', 'needs change需更换']},
+                    {id: 'temp', label: '体温 Temp (°C)', type: 'slider', min: 34, max: 42, default: 36.5, step: 0.1}
+                ]
+            }
+        };
+        
+        const ABG_ITEMS = [
+            {id: 'ph', label: 'pH', min: 7.0, max: 7.8, default: 7.4, step: 0.01},
+            {id: 'paco2', label: 'PaCO2 (mmHg)', min: 15, max: 80, default: 40, step: 1},
+            {id: 'pao2', label: 'PaO2 (mmHg)', min: 40, max: 150, default: 90, step: 1},
+            {id: 'hco3', label: 'HCO3 (mEq/L)', min: 10, max: 40, default: 24, step: 1},
+            {id: 'lactate', label: 'Lactate (mmol/L)', min: 0, max: 15, default: 1, step: 0.1},
+            {id: 'be', label: 'Base Excess', min: -15, max: 15, default: 0, step: 1}
+        ];
+        
+        const TEAM_ROLES = [
+            {id: 'leader', name: 'Team Leader', nameZh: '团队领导', responsibility: '指挥全局 Commands overall response'},
+            {id: 'airway', name: 'Airway', nameZh: '气道管理', responsibility: 'BVM, intubation assist, O2 management'},
+            {id: 'compressions', name: 'Compressions', nameZh: 'CPR', responsibility: 'CPR, rotate every 2 min'},
+            {id: 'defib', name: 'Defib/Monitor', nameZh: '除颤/监护', responsibility: 'AED/defib operation, rhythm reading'},
+            {id: 'iv_drugs', name: 'IV/Drugs', nameZh: '静脉/用药', responsibility: 'IV access, push medications (adrenaline etc.)'},
+            {id: 'scribe', name: 'Scribe/Timer', nameZh: '记录/计时', responsibility: 'Document times, drugs given, rhythm changes'},
+            {id: 'runner', name: 'Runner', nameZh: '跑腿', responsibility: 'Fetch equipment, drugs, blood products'},
+            {id: 'crowd', name: 'Crowd Control', nameZh: '人群管理', responsibility: 'Clear area, manage bystanders, direct help'}
+        ];
+        
+        const CASE_LIBRARY = [
+            {id: 1, name: '气道梗阻 Airway Obstruction', system: ['resp', 'cns'], findings: {resp: {spo2: '<90', breath_sounds: 'stridor', wob: 'accessory muscles', rr: '>20'}, cns: {gcs: '<13'}}, abg: {ph: '<7.35', paco2: '>45'}, interventions: ['托颌抬头 Jaw thrust', '给氧 O2', '吸引 Suction', '口/鼻咽通气道 OPA/NPA', '呼叫麻醉师 Call anaesthetist'], escalate: '立即呼叫麻醉师 Immediate anaesthetist call'},
+            {id: 2, name: '喉痉挛 Laryngospasm', system: ['resp'], findings: {resp: {breath_sounds: 'stridor', spo2: '<85', rr: '>25', airway_status: 'partial obstruction'}}, abg: {ph: '<7.35', paco2: '>45'}, interventions: ['100% O2', '托颌抬头 Jaw thrust', '正压通气 Positive pressure', '严重时琥珀胆碱 Succinylcholine if severe'], escalate: '立即紧急处理 Immediate emergency'},
+            {id: 3, name: '支气管痉挛 Bronchospasm', system: ['resp'], findings: {resp: {breath_sounds: 'wheeze', spo2: '<92', rr: '>20'}}, abg: {ph: '<7.38', paco2: '>42'}, interventions: ['沙丁胺醇 Salbutamol', '给氧 O2', '通知麻醉师 Notify anaesthetist'], escalate: 'SpO2持续<90% SpO2 sustained <90%'},
+            {id: 4, name: '误吸 Aspiration', system: ['resp', 'cvs', 'git'], findings: {resp: {spo2: '<92', rr: '>20', breath_sounds: 'crackles', cough: 'productive'}, cvs: {hr: '>100'}, git: {vomiting: 'once'}}, abg: {ph: '<7.35', paco2: '>45', pao2: '<80'}, interventions: ['侧卧位 Lateral position', '吸引 Suction', '给氧 O2', '胸片 CXR', '抗生素 Antibiotics'], escalate: '持续低氧 Persistent hypoxemia'},
+            {id: 5, name: '通气不足 Hypoventilation', system: ['resp', 'cns'], findings: {resp: {rr: '<10', spo2: '<92'}, cns: {gcs: '<13', pupils: 'fixed'}}, abg: {ph: '<7.35', paco2: '>50'}, interventions: ['刺激 Stimulate', '纳洛酮 Naloxone (opioid)', '新斯的明 Neostigmine (NMBA)', '通气支持 Ventilatory support'], escalate: 'RR<8或GCS<10 RR<8 or GCS<10'},
+            {id: 6, name: '低氧血症 Hypoxemia', system: ['resp'], findings: {resp: {spo2: '<90', pao2: '<60'}}, abg: {pao2: '<60'}, interventions: ['氧疗 O2 therapy', '识别和治疗病因 Identify & treat cause'], escalate: 'SpO2<85%持续 SpO2<85% sustained'},
+            {id: 7, name: '出血/低血容量 Hemorrhage', system: ['cvs', 'renal', 'integumentary'], findings: {cvs: {hr: '>100', sbp: '<90', caprefill: '>4s', pulses: 'weak', skin: 'cool+clammy', color: 'pale'}, renal: {uo: 'oliguria'}, integumentary: {wound: 'bleeding', drain_output: 'excessive'}}, abg: {lactate: '>2', hco3: '<22', be: '<-2'}, interventions: ['快速补液 IV fluids', '血制品 Blood products', '压迫止血 Pressure', '通知外科 Notify surgeon', '大量输血方案 MTP if massive'], escalate: '持续低血压或出血 Sustained hypotension/bleeding'},
+            {id: 8, name: '低血压(非出血) Hypotension', system: ['cvs'], findings: {cvs: {sbp: '<90', skin: 'warm+dry'}}, abg: {}, interventions: ['补液 Fluids', '抬腿 Leg elevation', '血管升压药PRN Vasopressor PRN'], escalate: 'SBP<80持续 SBP<80 sustained'},
+            {id: 9, name: '高血压 Hypertension', system: ['cvs'], findings: {cvs: {sbp: '>160'}}, abg: {}, interventions: ['先治疗病因(疼痛/膀胱) Treat cause first', '降压药PRN Antihypertensive PRN'], escalate: 'SBP>200或症状 SBP>200 or symptoms'},
+            {id: 10, name: '心律失常 Arrhythmias', system: ['cvs'], findings: {cvs: {rhythm: 'irregular'}}, abg: {}, interventions: ['12导联心电图 12-lead ECG', '电解质 Electrolytes', '通知医生 Notify', '治疗病因 Treat cause'], escalate: '血流动力学不稳定 Hemodynamic instability'},
+            {id: 11, name: '苏醒期谵妄 Emergence Delirium', system: ['cns', 'cvs'], findings: {cns: {orientation: 'agitated'}, cvs: {hr: '>100', sbp: '>140'}}, abg: {}, interventions: ['安全措施 Safety measures', '排除低氧/疼痛/膀胱 Rule out hypoxia/pain/bladder', '再定向 Reorientation', '考虑镇静 Consider sedation'], escalate: '自伤或伤人风险 Risk of self-harm/harm to others'},
+            {id: 12, name: '苏醒延迟 Delayed Emergence', system: ['cns'], findings: {cns: {gcs: '<10', orientation: 'unresponsive'}}, abg: {}, interventions: ['检查血糖 Check BGL', '检查体温 Check temp', '纳洛酮试验 Naloxone trial', '等待 Wait', '长时间CT CT if prolonged'], escalate: '>1小时无苏醒 >1hr no emergence'},
+            {id: 13, name: 'PONV 术后恶心呕吐', system: ['git'], findings: {git: {nausea: 'mild', vomiting: 'once'}}, abg: {}, interventions: ['止吐药 Antiemetic', '侧卧位 Lateral position', '安慰 Reassure'], escalate: '持续呕吐或误吸风险 Persistent vomiting/aspiration risk'},
+            {id: 14, name: '低体温/寒战 Hypothermia', system: ['integumentary', 'cvs'], findings: {integumentary: {temp: '<36'}, cvs: {}}, abg: {}, interventions: ['保暖毯 Warming blanket', '温暖输液 Warm IV fluids', '哌替啶治寒战 Pethidine for shivering'], escalate: 'Temp<35°C或心律失常 Temp<35°C or arrhythmia'},
+            {id: 15, name: '恶性高热 Malignant Hyperthermia', system: ['integumentary', 'cns', 'cvs', 'resp'], findings: {integumentary: {temp: '>40'}, cns: {motor: 'nil movement'}, cvs: {hr: '>120'}, resp: {}}, abg: {ph: '<7.2', paco2: '>60', lactate: '>4'}, interventions: ['停止触发剂 STOP trigger', '丹曲林 Dantrolene', '主动降温 Active cooling', 'ABG', 'ICU'], escalate: '立即启动MH方案 Immediate MH protocol'},
+            {id: 16, name: '过敏反应 Anaphylaxis', system: ['cvs', 'resp', 'integumentary'], findings: {cvs: {sbp: '<90', hr: '>100'}, resp: {breath_sounds: 'wheeze', spo2: '<92'}, integumentary: {}}, abg: {}, interventions: ['肾上腺素IM Adrenaline IM', '补液 Fluids', '给氧 O2', '抗组胺 Antihistamine', '激素 Steroids', '呼救 Call for help'], escalate: '立即紧急处理 Immediate emergency'},
+            {id: 17, name: '尿潴留 Urinary Retention', system: ['renal', 'cvs', 'cns'], findings: {renal: {uo: 'anuria'}, cvs: {sbp: '>140'}, cns: {orientation: 'agitated'}}, abg: {}, interventions: ['膀胱扫描 Bladder scan', '>300ml导尿 IDC if >300ml'], escalate: '膀胱极度膨胀 Severe bladder distension'}
+        ];
+        
+        let primaryState = {};
+        let secondaryState = {};
+        let abgState = {};
+        let abgEnabled = false;
+        let teamRolesState = {};
+        
+        // Initialize
+        function init() {
+            renderPrimarySteps();
+            renderTeamRoles();
+            renderSystems();
+            renderABG();
+            renderCaseLibrary();
+            loadSavedCases();
+        }
+        
+        function renderPrimarySteps() {
+            const container = document.getElementById('primary-steps');
+            container.innerHTML = PRIMARY_STEPS.map(step => `
+                <div class="primary-step" id="step-${step.id}">
+                    <div class="step-header">
+                        <div>
+                            <div class="step-title">${step.name}</div>
+                            <div class="step-subtitle">${step.desc}</div>
+                        </div>
+                    </div>
+                    <div class="step-buttons">
+                        <button class="btn btn-pass" onclick="setPrimaryStep('${step.id}', true)">通过 Pass</button>
+                        <button class="btn btn-fail" onclick="setPrimaryStep('${step.id}', false)">失败 Fail</button>
+                    </div>
+                    <div id="intervention-${step.id}" style="display:none;" class="intervention-box">
+                        <div class="intervention-title">🚨 紧急干预 Emergency Interventions:</div>
+                        <ul class="intervention-list">
+                            ${step.interventions.map(i => `<li>${i}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function renderTeamRoles() {
+            const container = document.getElementById('team-roles-grid');
+            container.innerHTML = TEAM_ROLES.map(role => `
+                <div class="role-card" id="role-${role.id}" onclick="toggleTeamRole('${role.id}')">
+                    <div class="role-checkmark">✓</div>
+                    <div class="role-name">${role.nameZh}<br>${role.name}</div>
+                    <div class="role-responsibility">${role.responsibility}</div>
+                </div>
+            `).join('');
+        }
+        
+        function toggleTeamRole(roleId) {
+            teamRolesState[roleId] = !teamRolesState[roleId];
+            const card = document.getElementById(`role-${roleId}`);
+            
+            if (teamRolesState[roleId]) {
+                card.classList.add('filled');
+            } else {
+                card.classList.remove('filled');
+            }
+            
+            updateRolesSummary();
+        }
+        
+        function updateRolesSummary() {
+            const filled = Object.values(teamRolesState).filter(v => v).length;
+            const total = TEAM_ROLES.length;
+            document.getElementById('roles-summary').textContent = 
+                `${filled}/${total} 角色已分配 · ${filled}/${total} roles filled`;
+        }
+        
+        function setPrimaryStep(stepId, pass) {
+            primaryState[stepId] = pass;
+            const stepEl = document.getElementById(`step-${stepId}`);
+            const interventionEl = document.getElementById(`intervention-${stepId}`);
+            
+            stepEl.className = 'primary-step ' + (pass ? 'pass' : 'fail');
+            stepEl.querySelectorAll('.btn').forEach(btn => btn.classList.remove('selected'));
+            stepEl.querySelector(pass ? '.btn-pass' : '.btn-fail').classList.add('selected');
+            
+            interventionEl.style.display = pass ? 'none' : 'block';
+            
+            checkPrimarySurveyComplete();
+        }
+        
+        function checkPrimarySurveyComplete() {
+            const allPass = PRIMARY_STEPS.every(step => primaryState[step.id] === true);
+            const anyFail = PRIMARY_STEPS.some(step => primaryState[step.id] === false);
+            
+            const alert = document.getElementById('primary-alert');
+            const emergencyResponse = document.getElementById('emergency-response');
+            
+            if (allPass) {
+                alert.className = 'alert-box success';
+                alert.innerHTML = '<strong>✅ 初级评估通过 | Primary Survey Complete</strong><br>可以进行次级评估。Secondary survey unlocked.';
+                emergencyResponse.style.display = 'none';
+                unlockSecondary();
+            } else if (anyFail) {
+                alert.className = 'alert-box';
+                alert.innerHTML = '<strong>⚠️ 初级评估失败 | Primary Survey Failed</strong><br>启动紧急响应流程。Activate emergency response protocol.';
+                emergencyResponse.style.display = 'block';
+                lockSecondary();
+            } else {
+                emergencyResponse.style.display = 'none';
+            }
+        }
+        
+        function unlockSecondary() {
+            document.getElementById('secondary-alert').style.display = 'none';
+        }
+        
+        function lockSecondary() {
+            document.getElementById('secondary-alert').style.display = 'block';
+        }
+        
+        function passAllPrimary() {
+            PRIMARY_STEPS.forEach(step => setPrimaryStep(step.id, true));
+        }
+        
+        function renderSystems() {
+            const container = document.getElementById('systems-container');
+            container.innerHTML = Object.keys(SYSTEMS).map(sysKey => {
+                const sys = SYSTEMS[sysKey];
+                return `
+                    <div class="system-section">
+                        <div class="system-header" onclick="toggleSystem('${sysKey}')">
+                            <span class="system-title">${sys.name}</span>
+                            <span class="system-badge" id="badge-${sysKey}">0</span>
+                        </div>
+                        <div class="system-content" id="content-${sysKey}">
+                            <div class="system-body">
+                                ${sys.items.map(item => renderAssessmentItem(sysKey, item)).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderAssessmentItem(sysKey, item) {
+            const itemId = `${sysKey}_${item.id}`;
+            
+            if (item.type === 'slider') {
+                return `
+                    <div class="assessment-item">
+                        <label class="item-label">${item.label}</label>
+                        <div class="slider-container">
+                            <input type="range" min="${item.min}" max="${item.max}" value="${item.default}" step="${item.step || 1}" 
+                                oninput="updateSlider('${itemId}', this.value)" id="slider-${itemId}">
+                            <span class="slider-value" id="value-${itemId}">${item.default}</span>
+                        </div>
+                    </div>
+                `;
+            } else if (item.type === 'number') {
+                return `
+                    <div class="assessment-item">
+                        <label class="item-label">${item.label}</label>
+                        <input type="number" value="${item.default}" step="${item.step || 1}" 
+                            oninput="updateNumber('${itemId}', this.value)" id="number-${itemId}">
+                    </div>
+                `;
+            } else if (item.type === 'toggle') {
+                return `
+                    <div class="assessment-item">
+                        <label class="item-label">${item.label}</label>
+                        <div class="toggle-group">
+                            ${item.options.map(opt => `
+                                <button class="toggle-btn" onclick="toggleOption('${itemId}', '${opt}')" id="toggle-${itemId}-${opt}">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        function toggleSystem(sysKey) {
+            const content = document.getElementById(`content-${sysKey}`);
+            content.classList.toggle('expanded');
+        }
+        
+        function updateSlider(itemId, value) {
+            document.getElementById(`value-${itemId}`).textContent = value;
+            const [sys, field] = itemId.split('_');
+            if (!secondaryState[sys]) secondaryState[sys] = {};
+            secondaryState[sys][field] = parseFloat(value);
+            updateBadge(sys);
+        }
+        
+        function updateNumber(itemId, value) {
+            const [sys, field] = itemId.split('_');
+            if (!secondaryState[sys]) secondaryState[sys] = {};
+            secondaryState[sys][field] = parseFloat(value);
+            updateBadge(sys);
+        }
+        
+        function toggleOption(itemId, option) {
+            const btn = document.getElementById(`toggle-${itemId}-${option}`);
+            const [sys, field] = itemId.split('_');
+            
+            // Clear other selections in same group
+            document.querySelectorAll(`[id^="toggle-${itemId}-"]`).forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            
+            if (!secondaryState[sys]) secondaryState[sys] = {};
+            secondaryState[sys][field] = option;
+            updateBadge(sys);
+        }
+        
+        function updateBadge(sys) {
+            const count = secondaryState[sys] ? Object.keys(secondaryState[sys]).length : 0;
+            document.getElementById(`badge-${sys}`).textContent = count;
+        }
+        
+        function renderABG() {
+            const container = document.getElementById('abg-content');
+            container.innerHTML = ABG_ITEMS.map(item => `
+                <div class="assessment-item">
+                    <label class="item-label">${item.label}</label>
+                    <div class="slider-container">
+                        <input type="range" min="${item.min}" max="${item.max}" value="${item.default}" step="${item.step}" 
+                            oninput="updateABG('${item.id}', this.value)" id="abg-slider-${item.id}">
+                        <span class="slider-value" id="abg-value-${item.id}">${item.default}</span>
+                    </div>
+                </div>
+            `).join('') + '<div id="abg-interp" class="abg-interpretation" style="display:none;"></div>';
+        }
+        
+        function toggleABG() {
+            abgEnabled = !abgEnabled;
+            const content = document.getElementById('abg-content');
+            const indicator = document.getElementById('abg-indicator');
+            content.style.display = abgEnabled ? 'block' : 'none';
+            indicator.textContent = abgEnabled ? '−' : '+';
+        }
+        
+        function updateABG(field, value) {
+            abgState[field] = parseFloat(value);
+            document.getElementById(`abg-value-${field}`).textContent = value;
+            interpretABG();
+        }
+        
+        function interpretABG() {
+            const {ph, paco2, hco3} = abgState;
+            if (!ph || !paco2 || !hco3) return;
+            
+            let interp = [];
+            
+            // pH status
+            if (ph < 7.35) interp.push('酸中毒 Acidosis');
+            else if (ph > 7.45) interp.push('碱中毒 Alkalosis');
+            else interp.push('pH正常 Normal pH');
+            
+            // Respiratory component
+            if (paco2 > 45) interp.push('呼吸性酸中毒 Respiratory acidosis');
+            else if (paco2 < 35) interp.push('呼吸性碱中毒 Respiratory alkalosis');
+            
+            // Metabolic component
+            if (hco3 < 22) interp.push('代谢性酸中毒 Metabolic acidosis');
+            else if (hco3 > 26) interp.push('代谢性碱中毒 Metabolic alkalosis');
+            
+            // Compensation
+            const respAcid = paco2 > 45;
+            const respAlk = paco2 < 35;
+            const metAcid = hco3 < 22;
+            const metAlk = hco3 > 26;
+            
+            if ((respAcid && metAlk) || (respAlk && metAcid)) {
+                interp.push('部分代偿 Partially compensated');
+            } else if (ph >= 7.35 && ph <= 7.45 && (respAcid || respAlk || metAcid || metAlk)) {
+                interp.push('完全代偿 Fully compensated');
+            } else if ((respAcid && metAcid) || (respAlk && metAlk)) {
+                interp.push('混合性 Mixed');
+            }
+            
+            const interpEl = document.getElementById('abg-interp');
+            interpEl.style.display = 'block';
+            interpEl.innerHTML = `<strong>解读 Interpretation:</strong><br>${interp.join(' | ')}`;
+        }
+        
+        function renderCaseLibrary() {
+            const container = document.getElementById('cases-container');
+            container.innerHTML = CASE_LIBRARY.map(c => `
+                <div class="case-card" data-case-id="${c.id}" data-systems="${c.system.join(' ')}">
+                    <div class="case-name">${c.name}</div>
+                    <div class="case-section">
+                        <div class="case-section-title">系统 Systems:</div>
+                        ${c.system.map(s => SYSTEMS[s].name).join(', ')}
+                    </div>
+                    <div class="case-section">
+                        <div class="case-section-title">干预 Interventions:</div>
+                        ${c.interventions.slice(0, 3).join(' · ')}...
+                    </div>
+                    <button class="btn btn-secondary btn-small" style="margin-top:8px;" onclick="showCaseDetail(${c.id})">详情 Details</button>
+                </div>
+            `).join('');
+        }
+        
+        function filterCases() {
+            const query = document.getElementById('case-search').value.toLowerCase();
+            document.querySelectorAll('.case-card').forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(query) ? 'block' : 'none';
+            });
+        }
+        
+        function showCaseDetail(caseId) {
+            const c = CASE_LIBRARY.find(x => x.id === caseId);
+            document.getElementById('modal-case-name').textContent = c.name;
+            document.getElementById('modal-case-content').innerHTML = `
+                <div class="case-section">
+                    <div class="case-section-title">涉及系统 Systems:</div>
+                    ${c.system.map(s => SYSTEMS[s].name).join(', ')}
+                </div>
+                <div class="case-section">
+                    <div class="case-section-title">预期表现 Expected Findings:</div>
+                    ${Object.keys(c.findings).map(sys => {
+                        const findings = c.findings[sys];
+                        return Object.keys(findings).map(f => `${f}: ${findings[f]}`).join(', ');
+                    }).join('<br>')}
+                </div>
+                <div class="case-section">
+                    <div class="case-section-title">ABG模式 ABG Pattern:</div>
+                    ${Object.keys(c.abg).length ? Object.keys(c.abg).map(k => `${k}: ${c.abg[k]}`).join(', ') : '无特异性 Non-specific'}
+                </div>
+                <div class="case-section">
+                    <div class="case-section-title">护理干预 Nursing Interventions:</div>
+                    <ul class="intervention-list">
+                        ${c.interventions.map(i => `<li>${i}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="case-section">
+                    <div class="case-section-title">何时升级 When to Escalate:</div>
+                    ${c.escalate}
+                </div>
+            `;
+            document.getElementById('case-modal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('case-modal').classList.remove('active');
+        }
+        
+        function calculateDifferentials() {
+            const allPass = PRIMARY_STEPS.every(step => primaryState[step.id] === true);
+            if (!allPass) {
+                alert('请先完成初级评估 Please complete primary survey first');
+                return;
+            }
+            
+            const matches = CASE_LIBRARY.map(c => {
+                let score = 0;
+                let maxScore = 0;
+                
+                // Check system findings
+                Object.keys(c.findings).forEach(sys => {
+                    const caseFindings = c.findings[sys];
+                    const patientData = secondaryState[sys] || {};
+                    
+                    Object.keys(caseFindings).forEach(field => {
+                        maxScore++;
+                        const expected = caseFindings[field];
+                        const actual = patientData[field];
+                        
+                        if (actual !== undefined) {
+                            if (expected.includes('<') || expected.includes('>')) {
+                                const op = expected.includes('<') ? '<' : '>';
+                                const threshold = parseFloat(expected.match(/\d+/)[0]);
+                                const match = op === '<' ? actual < threshold : actual > threshold;
+                                if (match) score++;
+                            } else {
+                                if (String(actual).includes(expected) || expected.includes(String(actual))) score++;
+                            }
+                        }
+                    });
+                });
+                
+                // Check ABG if enabled
+                if (abgEnabled && Object.keys(c.abg).length) {
+                    Object.keys(c.abg).forEach(field => {
+                        maxScore++;
+                        const expected = c.abg[field];
+                        const actual = abgState[field];
+                        
+                        if (actual !== undefined) {
+                            const op = expected.includes('<') ? '<' : '>';
+                            const threshold = parseFloat(expected.match(/\d+/)[0]);
+                            const match = op === '<' ? actual < threshold : actual > threshold;
+                            if (match) score++;
+                        }
+                    });
+                }
+                
+                const percentage = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+                return {case: c, score, maxScore, percentage};
+            });
+            
+            matches.sort((a, b) => b.percentage - a.percentage);
+            const top = matches.slice(0, 5).filter(m => m.percentage > 0);
+            
+            const list = document.getElementById('differentials-list');
+            if (top.length === 0) {
+                list.innerHTML = '<div class="empty-state">无匹配病例。请完成更多评估项目。<br>No matches. Complete more assessments.</div>';
+            } else {
+                list.innerHTML = top.map(m => `
+                    <div class="differential-item" onclick="showCaseDetail(${m.case.id})">
+                        <div class="differential-header">
+                            <span class="differential-name">${m.case.name}</span>
+                            <span class="match-score">${m.percentage}%</span>
+                        </div>
+                        <div style="font-size:12px; color:#888; margin-top:4px;">
+                            匹配 ${m.score}/${m.maxScore} 项 · ${m.case.system.map(s => SYSTEMS[s].name).join(', ')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('results-panel').classList.add('visible');
+        }
+        
+        function closeResults() {
+            document.getElementById('results-panel').classList.remove('visible');
+        }
+        
+        function saveCase() {
+            const name = prompt('保存病例名称 Save case as:', `Case ${new Date().toLocaleString('zh-CN')}`);
+            if (!name) return;
+            
+            const data = {
+                name,
+                timestamp: Date.now(),
+                primary: primaryState,
+                secondary: secondaryState,
+                abg: abgEnabled ? abgState : null,
+                teamRoles: teamRolesState
+            };
+            
+            const saved = JSON.parse(localStorage.getItem('savedCases') || '[]');
+            saved.push(data);
+            localStorage.setItem('savedCases', JSON.stringify(saved));
+            
+            alert('保存成功 Saved successfully');
+            loadSavedCases();
+        }
+        
+        function loadSavedCases() {
+            const saved = JSON.parse(localStorage.getItem('savedCases') || '[]');
+            const container = document.getElementById('saved-container');
+            
+            if (saved.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无保存的病例<br>No saved cases</div>';
+                return;
+            }
+            
+            container.innerHTML = saved.map((c, idx) => `
+                <div class="saved-case-item">
+                    <div>
+                        <div style="font-weight:600;">${c.name}</div>
+                        <div style="font-size:12px; color:#888;">${new Date(c.timestamp).toLocaleString('zh-CN')}</div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-secondary btn-small" onclick="loadCase(${idx})">加载 Load</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteCase(${idx})">删除 Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function loadCase(idx) {
+            const saved = JSON.parse(localStorage.getItem('savedCases') || '[]');
+            const data = saved[idx];
+            
+            primaryState = data.primary;
+            secondaryState = data.secondary;
+            abgState = data.abg || {};
+            abgEnabled = data.abg !== null;
+            teamRolesState = data.teamRoles || {};
+            
+            // Restore UI
+            PRIMARY_STEPS.forEach(step => {
+                if (primaryState[step.id] !== undefined) {
+                    setPrimaryStep(step.id, primaryState[step.id]);
+                }
+            });
+            
+            // Restore team roles
+            TEAM_ROLES.forEach(role => {
+                const card = document.getElementById(`role-${role.id}`);
+                if (teamRolesState[role.id]) {
+                    card.classList.add('filled');
+                } else {
+                    card.classList.remove('filled');
+                }
+            });
+            updateRolesSummary();
+            
+            Object.keys(secondaryState).forEach(sys => {
+                Object.keys(secondaryState[sys]).forEach(field => {
+                    const value = secondaryState[sys][field];
+                    const itemId = `${sys}_${field}`;
+                    
+                    // Restore slider
+                    const slider = document.getElementById(`slider-${itemId}`);
+                    if (slider) {
+                        slider.value = value;
+                        updateSlider(itemId, value);
+                    }
+                    
+                    // Restore number
+                    const number = document.getElementById(`number-${itemId}`);
+                    if (number) {
+                        number.value = value;
+                    }
+                    
+                    // Restore toggle
+                    const toggle = document.getElementById(`toggle-${itemId}-${value}`);
+                    if (toggle) {
+                        toggleOption(itemId, value);
+                    }
+                });
+            });
+            
+            if (abgEnabled) {
+                toggleABG();
+                Object.keys(abgState).forEach(field => {
+                    const slider = document.getElementById(`abg-slider-${field}`);
+                    if (slider) {
+                        slider.value = abgState[field];
+                        updateABG(field, abgState[field]);
+                    }
+                });
+            }
+            
+            switchTab('primary');
+            alert('加载成功 Loaded successfully');
+        }
+        
+        function deleteCase(idx) {
+            if (!confirm('确认删除? Confirm delete?')) return;
+            
+            const saved = JSON.parse(localStorage.getItem('savedCases') || '[]');
+            saved.splice(idx, 1);
+            localStorage.setItem('savedCases', JSON.stringify(saved));
+            loadSavedCases();
+        }
+        
+        function resetAssessment() {
+            if (!confirm('确认重置所有数据? Reset all data?')) return;
+            
+            primaryState = {};
+            secondaryState = {};
+            abgState = {};
+            abgEnabled = false;
+            teamRolesState = {};
+            
+            location.reload();
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            document.querySelector(`.tab:nth-child(${['primary', 'secondary', 'library', 'saved'].indexOf(tab) + 1})`).classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+        }
+        
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
